@@ -1,4 +1,5 @@
 import { sql } from "@/lib/db";
+import { notifyPaidOrder } from "@/lib/notify";
 import { getStripe } from "@/lib/stripe";
 import type Stripe from "stripe";
 
@@ -31,17 +32,24 @@ async function saveOrder(stripe: NonNullable<ReturnType<typeof getStripe>>, sess
   const shipping = session.collected_information?.shipping_details;
   const address = shipping?.address;
   const quantity = Number(session.metadata?.quantity ?? "1");
-  await sql(
+  const savedQuantity = Number.isInteger(quantity) && quantity > 0 ? quantity : 1;
+  const name = session.customer_details?.name ?? shipping?.name ?? null;
+  const email = session.customer_details?.email ?? session.customer_email ?? null;
+  const amountCents = session.amount_total ?? 0;
+  const currency = session.currency ?? "usd";
+  const color = session.metadata?.color_name ?? null;
+  const inserted = await sql<{ id: number }>(
     `insert into orders (
       stripe_session_id, name, email, shipping_name, shipping_line1, shipping_line2,
       shipping_city, shipping_state, shipping_postal_code, shipping_country, quantity, amount_cents, currency,
       color_name, color_hex
     ) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)
-    on conflict (stripe_session_id) do nothing`,
+    on conflict (stripe_session_id) do nothing
+    returning id`,
     [
       session.id,
-      session.customer_details?.name ?? shipping?.name ?? null,
-      session.customer_details?.email ?? session.customer_email ?? null,
+      name,
+      email,
       shipping?.name ?? null,
       address?.line1 ?? null,
       address?.line2 ?? null,
@@ -49,11 +57,31 @@ async function saveOrder(stripe: NonNullable<ReturnType<typeof getStripe>>, sess
       address?.state ?? null,
       address?.postal_code ?? null,
       address?.country ?? null,
-      Number.isInteger(quantity) && quantity > 0 ? quantity : 1,
-      session.amount_total ?? 0,
-      session.currency ?? "usd",
-      session.metadata?.color_name ?? null,
+      savedQuantity,
+      amountCents,
+      currency,
+      color,
       session.metadata?.color_hex ?? null,
     ],
   );
+  if (!inserted[0]) return;
+  try {
+    await notifyPaidOrder({
+      name,
+      email,
+      shippingName: shipping?.name ?? null,
+      shippingLine1: address?.line1 ?? null,
+      shippingLine2: address?.line2 ?? null,
+      shippingCity: address?.city ?? null,
+      shippingState: address?.state ?? null,
+      shippingPostalCode: address?.postal_code ?? null,
+      shippingCountry: address?.country ?? null,
+      quantity: savedQuantity,
+      color,
+      amountCents,
+      currency,
+    });
+  } catch {
+    console.error("owner email failed");
+  }
 }

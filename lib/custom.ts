@@ -1,5 +1,6 @@
 import { sql } from "./db";
 import { clean, cleanMultiline, isEmail } from "./http";
+import { notifyCustomRequest } from "./notify";
 
 const ALLOWED_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
 const MAX_FILE = 4 * 1024 * 1024;
@@ -88,4 +89,18 @@ export async function saveCustomRequest(input: CustomInput): Promise<void> {
       input.fileBytes,
     ],
   );
+  try {
+    await notifyCustomRequest({
+      name: input.name,
+      email: input.email,
+      phone: input.phone,
+      quantity: input.quantity,
+      engravingText: input.engravingText,
+      color: input.colorPreference,
+      neededBy: input.neededBy,
+      notes: input.notes,
+    });
+  } catch {
+    console.error("owner email failed");
+  }
 }
