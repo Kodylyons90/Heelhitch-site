@@ -74,7 +74,7 @@
     if (!qty || !total) return;
     var n = Number(qty.value) || 1;
     var sum = n * 2999 + 799;
-    total.textContent = n + (n === 1 ? ' unit' : ' units') + ' · ' + money(n * 2999) + ' + $7.99 shipping · ' + money(sum) + ' total';
+    total.textContent = n + (n === 1 ? ' unit' : ' units') + ' · ' + money(n * 2999) + ' (reg. ' + money(n * 3499) + ') + $7.99 shipping · ' + money(sum) + ' total';
   }
   if (qty) qty.addEventListener('change', refreshTotal);
   refreshTotal();

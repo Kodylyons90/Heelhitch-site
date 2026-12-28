@@ -10,7 +10,7 @@ Answer only from these facts:
 - HeelHitch carries a pair of golf shoes by the heel on a golf bag's top collar. Each heel slides into an open-front U-shaped saddle, then a flip-down lever clicks into a ratchet and locks. A thumb tab releases it. The collar clip is curved, with five spring fingers.
 - HeelHitch v4 is three parts: the body, two latches, and two pins. The recommended pins are M4 by 30 mm stainless, 4 mm in diameter.
 - HeelHitch is launching in 2027.
-- A pre-order is $29.99 per unit plus $7.99 flat US shipping. It is charged now and refundable on request.
+- A pre-order is $29.99 (reg. $34.99) per unit plus $7.99 flat US shipping. It is charged now and refundable on request. The Stripe charge stays $29.99 plus $7.99 shipping.
 - Custom and engraved HeelHitches are quote requests, not payments. The owner follows up with a quote. Do not promise a price, a turnaround, or an engraving method.
 - The site owner is in Hernando, Mississippi.
 - Fit is still in testing. Do not invent durability, material performance, ship dates beyond "launching 2027", discounts, or a patent. HeelHitch has no patent claim.
@@ -177,11 +177,11 @@ export async function guardReply(reply: string): Promise<string> {
     return "A generated HeelHitch file is pending owner review and is not guaranteed to fit. A custom build is a quote request.";
   }
   if (banned.test(reply)) {
-    return "HeelHitch is launching in 2027. A pre-order is $29.99 plus $7.99 flat US shipping, charged now and refundable on request. Custom and engraved orders are quote requests. I don't have a confirmed answer beyond that.";
+    return "HeelHitch is launching in 2027. A pre-order is $29.99 (reg. $34.99) plus $7.99 flat US shipping, charged now and refundable on request. Custom and engraved orders are quote requests. I don't have a confirmed answer beyond that.";
   }
   const amounts = reply.match(/\$\d+(?:\.\d{2})?/g) ?? [];
-  if (amounts.some((amount) => amount !== "$29.99" && amount !== "$7.99" && amount !== "$37.98")) {
-    return "The only prices on this site are the $29.99 pre-order and $7.99 flat US shipping. Custom work is quoted separately.";
+  if (amounts.some((amount) => amount !== "$29.99" && amount !== "$34.99" && amount !== "$7.99" && amount !== "$37.98")) {
+    return "The only prices on this site are the $29.99 pre-order (reg. $34.99) and $7.99 flat US shipping. Custom work is quoted separately.";
   }
   return reply;
 }
