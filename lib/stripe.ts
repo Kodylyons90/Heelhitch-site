@@ -5,12 +5,14 @@ export const SHIPPING_CENTS = 799;
 export const MAX_QTY = 10;
 
 export function stripeConfigured(): boolean {
-  return (process.env.STRIPE_SECRET_KEY?.trim() ?? "") !== "";
+  const key = process.env.STRIPE_SECRET_KEY?.trim() ?? "";
+  const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET?.trim() ?? "";
+  return key !== "" && webhookSecret !== "";
 }
 
 export function getStripe(): Stripe | null {
+  if (!stripeConfigured()) return null;
   const key = process.env.STRIPE_SECRET_KEY?.trim() ?? "";
-  if (!key) return null;
   return new Stripe(key);
 }
 

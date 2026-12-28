@@ -359,7 +359,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--fairway)
 @media (min-width:760px){
  .steps-row{grid-template-columns:repeat(3,1fr);gap:var(--s6)}
  .latch-pair,.color-row{grid-template-columns:repeat(2,1fr)}
- .color-row{grid-template-columns:repeat(4,1fr)}
+ .color-row{grid-template-columns:repeat(5,1fr)}
 }
 @media (min-width:960px){
  .hero{padding:var(--s8) 0}
